@@ -29,7 +29,7 @@ nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0b0c10ee;bac
 nav button{flex:1;background:none;border:0;color:var(--mute);font-size:13px;padding:10px 0 8px;cursor:pointer}
 nav button b{display:block;font-size:22px;font-weight:400}
 nav button.on{color:var(--acc)}
-#vlc{display:block;margin:4px 14px 14px;width:calc(100% - 28px);padding:13px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-size:16px;cursor:pointer}
+#vlc{display:block;margin:0 14px 10px;width:calc(100% - 28px);padding:13px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-size:16px;cursor:pointer}
 #pl{position:fixed;inset:0;background:#000;z-index:10;display:none;flex-direction:column;padding-top:env(safe-area-inset-top)}
 #pl.open{display:flex}
 #pl .bar{display:flex;align-items:center;gap:8px;padding:8px 10px;color:#fff}
@@ -47,8 +47,8 @@ nav button.on{color:var(--acc)}
   <h1>Ma TV <select id="ctry" aria-label="Pays"></select></h1>
   <input id="q" type="search" placeholder="Rechercher une chaîne" autocomplete="off">
 </header>
-<ul id="list"><li class="empty">Chargement…</li></ul>
 <button id="vlc" hidden>Liste pour VLC (Apple TV)</button>
+<ul id="list"><li class="empty">Chargement…</li></ul>
 <nav>
   <button data-v="fav" class="on"><b>★</b>Favoris</button>
   <button data-v="all"><b>☰</b>Toutes</button>
