@@ -29,6 +29,7 @@ nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0b0c10ee;bac
 nav button{flex:1;background:none;border:0;color:var(--mute);font-size:13px;padding:10px 0 8px;cursor:pointer}
 nav button b{display:block;font-size:22px;font-weight:400}
 nav button.on{color:var(--acc)}
+#vlc{display:block;margin:4px 14px 14px;width:calc(100% - 28px);padding:13px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-size:16px;cursor:pointer}
 #pl{position:fixed;inset:0;background:#000;z-index:10;display:none;flex-direction:column;padding-top:env(safe-area-inset-top)}
 #pl.open{display:flex}
 #pl .bar{display:flex;align-items:center;gap:8px;padding:8px 10px;color:#fff}
@@ -47,6 +48,7 @@ nav button.on{color:var(--acc)}
   <input id="q" type="search" placeholder="Rechercher une chaîne" autocomplete="off">
 </header>
 <ul id="list"><li class="empty">Chargement…</li></ul>
+<button id="vlc" hidden>Liste pour VLC (Apple TV)</button>
 <nav>
   <button data-v="fav" class="on"><b>★</b>Favoris</button>
   <button data-v="all"><b>☰</b>Toutes</button>
@@ -94,6 +96,7 @@ function render(){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
   $('ctry').style.visibility= view==='all'?'visible':'hidden';
   curList=rows();
+  $('vlc').hidden=!(view==='fav'&&favs.length);
   if(!curList.length){
     $('list').innerHTML='<li class="empty">'+(view==='fav'?'Aucun favori pour l\'instant.<br>Va dans « Toutes » et touche ☆ pour en ajouter.':view==='rec'?'Rien regardé récemment.':'Aucune chaîne trouvée.')+'</li>';return;
   }
@@ -144,6 +147,16 @@ $('list').addEventListener('click',e=>{
 });
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){view=b.dataset.v;save('tv.view',view);render();scrollTo(0,0)}});
 $('q').addEventListener('input',render);
+$('vlc').onclick=async()=>{
+  const b=$('vlc');b.textContent='Préparation…';
+  let out='#EXTM3U\n',n=0;
+  for(const f of favs){let c;try{c=await find(f)}catch{}
+    const u=c?.sources?.streams?.[0];if(u){out+='#EXTINF:-1,'+f.name.replace(/[\r\n,]/g,' ')+'\n'+u+'\n';n++}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'audio/x-mpegurl'}));
+  a.download='ma-tv.m3u';document.body.append(a);a.click();a.remove();
+  b.textContent='Liste pour VLC (Apple TV)';
+  if(n<favs.length)alert((favs.length-n)+' favori(s) non inclus (chaînes YouTube, que VLC ne lit pas).');
+};
 $('ctry').addEventListener('change',e=>setCountry(e.target.value));
 $('back').onclick=()=>{stop();$('pl').classList.remove('open');cur=null;render()};
 $('star').onclick=()=>cur&&toggleFav(cur);
